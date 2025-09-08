@@ -1,0 +1,81 @@
+{% extends "blogs/base.html" %}
+{% block title %}Blog{% endblock %}
+{% block content %}
+<h2 class="mb-4">Latest Posts</h2>
+
+<form method="get" class="mb-3 d-flex">
+  {{ search_form.q }}
+  <button type="submit" class="btn btn-outline-primary ms-2">Search</button>
+</form>
+
+<div class="row">
+  {% for post in posts %}
+    <div class="col-md-6 mb-4">
+      <div class="card h-100 shadow-sm">
+        {% if post.image %}
+          <img src="{{ post.image.url }}" class="card-img-top" alt="{{ post.title }}">
+        {% endif %}
+        <div class="card-body">
+          <h5 class="card-title"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h5>
+          <p class="card-text">{{ post.content|truncatewords:20 }}</p>
+          <p class="text-muted">By {{ post.author.username }} | {{ post.created_at|date:"M d, Y" }}</p>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p>No posts found.</p>
+  {% endfor %}
+</div>
+
+{# Pagination (uses page_window computed in view) #}
+{% if is_paginated %}
+<nav aria-label="Page navigation">
+  <ul class="pagination justify-content-center">
+
+    {# Previous button #}
+    {% if page_obj.has_previous %}
+      <li class="page-item">
+        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" aria-label="Previous">
+          <span aria-hidden="true">&laquo;</span>
+        </a>
+      </li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+    {% endif %}
+
+    {# First page shortcut + ellipsis if needed #}
+    {% if show_first %}
+      <li class="page-item"><a class="page-link" href="?page={{ first_page }}{% if querystring %}&{{ querystring }}{% endif %}">{{ first_page }}</a></li>
+      <li class="page-item disabled"><span class="page-link">…</span></li>
+    {% endif %}
+
+    {# Window of pages #}
+    {% for p in page_window %}
+      {% if p == page_obj.number %}
+        <li class="page-item active" aria-current="page"><span class="page-link">{{ p }}</span></li>
+      {% else %}
+        <li class="page-item"><a class="page-link" href="?page={{ p }}{% if querystring %}&{{ querystring }}{% endif %}">{{ p }}</a></li>
+      {% endif %}
+    {% endfor %}
+
+    {# Ellipsis + last page shortcut if needed #}
+    {% if show_last %}
+      <li class="page-item disabled"><span class="page-link">…</span></li>
+      <li class="page-item"><a class="page-link" href="?page={{ last_page }}{% if querystring %}&{{ querystring }}{% endif %}">{{ last_page }}</a></li>
+    {% endif %}
+
+    {# Next button #}
+    {% if page_obj.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" aria-label="Next">
+          <span aria-hidden="true">&raquo;</span>
+        </a>
+      </li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+
+{% endblock %}
